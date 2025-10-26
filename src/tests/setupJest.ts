@@ -6,9 +6,9 @@ import { Ticket } from '../../db/models/Ticket';
 import { User } from '../../db/models/User';
 import { DbModule } from '../db.module';
 
-beforeEach(async () => {
+beforeEach(() => {
   jest.restoreAllMocks();
-  await cleanTables();
+  // await cleanTables();
 });
 
 export async function cleanTables() {

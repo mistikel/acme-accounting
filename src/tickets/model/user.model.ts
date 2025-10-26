@@ -1,0 +1,36 @@
+import {
+  AutoIncrement,
+  BelongsTo,
+  Column,
+  ForeignKey,
+  Model,
+  PrimaryKey,
+  Table,
+} from 'sequelize-typescript';
+import { Company } from './company.model';
+
+export enum UserRole {
+  accountant = 'accountant',
+  corporateSecretary = 'corporateSecretary',
+  director = 'director',
+}
+
+@Table({ tableName: 'users' })
+export class User extends Model {
+  @AutoIncrement
+  @PrimaryKey
+  @Column
+  declare id: number;
+
+  @Column
+  declare name: string;
+
+  @Column
+  declare role: UserRole;
+
+  @ForeignKey(() => Company)
+  declare companyId: number;
+
+  @BelongsTo(() => Company)
+  company: Company;
+}
