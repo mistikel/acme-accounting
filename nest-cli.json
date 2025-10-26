@@ -7,6 +7,15 @@
     "webpack": true
   },
   "projects": {
+    "csv": {
+      "type": "library",
+      "root": "libs/csv",
+      "entryFile": "index",
+      "sourceRoot": "libs/csv/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/csv/tsconfig.lib.json"
+      }
+    },
     "repository": {
       "type": "library",
       "root": "libs/repository",

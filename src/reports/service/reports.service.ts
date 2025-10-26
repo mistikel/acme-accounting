@@ -1,7 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { IBaseRepository } from '@app/repository/repository.interface';
+import { Inject, Injectable } from '@nestjs/common';
 import fs from 'fs';
 import path from 'path';
 import { performance } from 'perf_hooks';
+import { v4 as uuidv4 } from 'uuid';
+import { Job, JobStatus } from '../model/job.model';
 
 @Injectable()
 export class ReportsService {
@@ -10,6 +13,36 @@ export class ReportsService {
     yearly: 'idle',
     fs: 'idle',
   };
+
+  constructor(
+    @Inject('JobRepository')
+    private readonly jobRepository: IBaseRepository<Job>,
+  ) {}
+
+  async createJob(): Promise<string> {
+    const jobId = uuidv4();
+    await this.jobRepository.create({
+      jobId,
+      status: JobStatus.incoming,
+      attempts: 0,
+      maxAttampts: 3,
+    } as any);
+
+    return jobId;
+  }
+
+  async getJobStatus(jobId: string): Promise<Job | null> {
+    return this.jobRepository.findOne({
+      where: { jobId },
+    });
+  }
+
+  async getAllJobs(): Promise<Job[]> {
+    return this.jobRepository.findAll({
+      order: [['createdAt', 'DESC']],
+      limit: 100,
+    });
+  }
 
   state(scope: string) {
     return this.states[scope];

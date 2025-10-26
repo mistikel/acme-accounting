@@ -20,6 +20,12 @@
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "paths": {
+      "@app/csv": [
+        "libs/csv/src"
+      ],
+      "@app/csv/*": [
+        "libs/csv/src/*"
+      ],
       "@app/repository": [
         "libs/repository/src"
       ],

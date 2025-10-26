@@ -1,5 +1,5 @@
-import { Controller, Get, Post, HttpCode } from '@nestjs/common';
-import { ReportsService } from './reports.service';
+import { Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { ReportsService } from './service/reports.service';
 
 @Controller('api/v1/reports')
 export class ReportsController {
