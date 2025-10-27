@@ -99,47 +99,92 @@ export class TaskService {
     }
 
     // Initialize report data structures
-    const accountsData: Record<string, number> = {};
-    const yearlyData: Record<string, Record<string, number>> = {};
-    const fsData: Record<string, number> = {};
+    const accountBalances: Record<string, number> = {};
+    const cashByYear: Record<string, number> = {};
+
+    // Define FS categories matching old code
+    const categories = {
+      'Income Statement': {
+        Revenues: ['Sales Revenue'],
+        Expenses: [
+          'Cost of Goods Sold',
+          'Salaries Expense',
+          'Rent Expense',
+          'Utilities Expense',
+          'Interest Expense',
+          'Tax Expense',
+        ],
+      },
+      'Balance Sheet': {
+        Assets: [
+          'Cash',
+          'Accounts Receivable',
+          'Inventory',
+          'Fixed Assets',
+          'Prepaid Expenses',
+        ],
+        Liabilities: [
+          'Accounts Payable',
+          'Loan Payable',
+          'Sales Tax Payable',
+          'Accrued Liabilities',
+          'Unearned Revenue',
+          'Dividends Payable',
+        ],
+        Equity: ['Common Stock', 'Retained Earnings'],
+      },
+    };
+
+    // Initialize balances for FS report
+    const fsBalances: Record<string, number> = {};
+    for (const section of Object.values(categories)) {
+      for (const group of Object.values(section)) {
+        for (const account of group) {
+          fsBalances[account] = 0;
+        }
+      }
+    }
 
     // Process each CSV file
     for (const filePath of csvFiles) {
       try {
         const lines = await this.csvReader.getCSVData(filePath);
-        const fileName = path.basename(filePath, '.csv');
 
-        // Extract year-month from filename (e.g., "2023-01")
-        const [year, month] = fileName.split('-');
-
-        if (!year || !month) {
-          this.logger.warn(`Skipping file with invalid format: ${fileName}`);
-          continue;
-        }
-
-        // Process each line in the CSV
-        for (let i = 1; i < lines.length; i++) {
-          // Skip header
-          const line = lines[i];
+        // Process each line in the CSV (CSV format: date,account,description,debit,credit)
+        for (const line of lines) {
           if (!line.trim()) continue;
 
-          const columns = line.split(',').map((col) => col.trim());
-          if (columns.length < 3) continue;
+          const columns = line.split(',');
+          if (columns.length < 5) continue;
 
-          const [account, type, amountStr] = columns;
-          const amount = parseFloat(amountStr) || 0;
+          const date = columns[0];
+          const account = columns[1];
+          const debit = columns[3];
+          const credit = columns[4];
+
+          const debitAmount = parseFloat(debit) || 0;
+          const creditAmount = parseFloat(credit) || 0;
+          const balance = debitAmount - creditAmount;
 
           // Accounts report - aggregate by account
-          accountsData[account] = (accountsData[account] || 0) + amount;
-
-          // Yearly report - aggregate by year and account
-          if (!yearlyData[year]) {
-            yearlyData[year] = {};
+          if (!accountBalances[account]) {
+            accountBalances[account] = 0;
           }
-          yearlyData[year][account] = (yearlyData[year][account] || 0) + amount;
+          accountBalances[account] += balance;
 
-          // Financial statements report - aggregate by type
-          fsData[type] = (fsData[type] || 0) + amount;
+          // Yearly report - aggregate only Cash account by year
+          if (account === 'Cash') {
+            const year = new Date(date).getFullYear();
+            if (!cashByYear[year]) {
+              cashByYear[year] = 0;
+            }
+            cashByYear[year] += balance;
+          }
+
+          // Financial statements report - aggregate by account if in categories
+          if (Object.prototype.hasOwnProperty.call(fsBalances, account)) {
+            fsBalances[account] += balance;
+          }
         }
       } catch (error) {
         this.logger.error(`Error processing file ${filePath}:`, error);
@@ -154,39 +199,79 @@ export class TaskService {
     }
 
     // Generate accounts.csv
-    const accountsCSV = [
-      'Account,Total Amount',
-      ...Object.entries(accountsData).map(
-        ([account, amount]) => `${account},${amount.toFixed(2)}`,
-      ),
-    ].join('\n');
-
+    const accountsOutput = ['Account,Balance'];
+    for (const [account, balance] of Object.entries(accountBalances)) {
+      accountsOutput.push(`${account},${balance.toFixed(2)}`);
+    }
     const accountsPath = path.join(reportsDir, 'accounts.csv');
-    fs.writeFileSync(accountsPath, accountsCSV);
+    fs.writeFileSync(accountsPath, accountsOutput.join('\n'));
 
     // Generate yearly.csv
-    const yearlyCSV = [
-      'Year,Account,Total Amount',
-      ...Object.entries(yearlyData).flatMap(([year, accounts]) =>
-        Object.entries(accounts).map(
-          ([account, amount]) => `${year},${account},${amount.toFixed(2)}`,
-        ),
-      ),
-    ].join('\n');
-
+    const yearlyOutput = ['Financial Year,Cash Balance'];
+    Object.keys(cashByYear)
+      .sort()
+      .forEach((year) => {
+        yearlyOutput.push(`${year},${cashByYear[year].toFixed(2)}`);
+      });
     const yearlyPath = path.join(reportsDir, 'yearly.csv');
-    fs.writeFileSync(yearlyPath, yearlyCSV);
+    fs.writeFileSync(yearlyPath, yearlyOutput.join('\n'));
 
     // Generate fs.csv (financial statements)
-    const fsCSV = [
-      'Type,Total Amount',
-      ...Object.entries(fsData).map(
-        ([type, amount]) => `${type},${amount.toFixed(2)}`,
-      ),
-    ].join('\n');
-
+    const fsOutput: string[] = [];
+    fsOutput.push('Basic Financial Statement');
+    fsOutput.push('');
+    fsOutput.push('Income Statement');
+    let totalRevenue = 0;
+    let totalExpenses = 0;
+    for (const account of categories['Income Statement']['Revenues']) {
+      const value = fsBalances[account] || 0;
+      fsOutput.push(`${account},${value.toFixed(2)}`);
+      totalRevenue += value;
+    }
+    for (const account of categories['Income Statement']['Expenses']) {
+      const value = fsBalances[account] || 0;
+      fsOutput.push(`${account},${value.toFixed(2)}`);
+      totalExpenses += value;
+    }
+    fsOutput.push(`Net Income,${(totalRevenue - totalExpenses).toFixed(2)}`);
+    fsOutput.push('');
+    fsOutput.push('Balance Sheet');
+    let totalAssets = 0;
+    let totalLiabilities = 0;
+    let totalEquity = 0;
+    fsOutput.push('Assets');
+    for (const account of categories['Balance Sheet']['Assets']) {
+      const value = fsBalances[account] || 0;
+      fsOutput.push(`${account},${value.toFixed(2)}`);
+      totalAssets += value;
+    }
+    fsOutput.push(`Total Assets,${totalAssets.toFixed(2)}`);
+    fsOutput.push('');
+    fsOutput.push('Liabilities');
+    for (const account of categories['Balance Sheet']['Liabilities']) {
+      const value = fsBalances[account] || 0;
+      fsOutput.push(`${account},${value.toFixed(2)}`);
+      totalLiabilities += value;
+    }
+    fsOutput.push(`Total Liabilities,${totalLiabilities.toFixed(2)}`);
+    fsOutput.push('');
+    fsOutput.push('Equity');
+    for (const account of categories['Balance Sheet']['Equity']) {
+      const value = fsBalances[account] || 0;
+      fsOutput.push(`${account},${value.toFixed(2)}`);
+      totalEquity += value;
+    }
+    fsOutput.push(
+      `Retained Earnings (Net Income),${(totalRevenue - totalExpenses).toFixed(2)}`,
+    );
+    totalEquity += totalRevenue - totalExpenses;
+    fsOutput.push(`Total Equity,${totalEquity.toFixed(2)}`);
+    fsOutput.push('');
+    fsOutput.push(
+      `Assets = Liabilities + Equity, ${totalAssets.toFixed(2)} = ${(totalLiabilities + totalEquity).toFixed(2)}`,
+    );
     const fsPath = path.join(reportsDir, 'fs.csv');
-    fs.writeFileSync(fsPath, fsCSV);
+    fs.writeFileSync(fsPath, fsOutput.join('\n'));
 
     const endTime = performance.now();
     const totalTime = ((endTime - startTime) / 1000).toFixed(2);
@@ -198,9 +283,9 @@ export class TaskService {
       totalProcessingTime: `${totalTime}s`,
       filesProcessed: csvFiles.length,
       recordsProcessed: {
-        accounts: Object.keys(accountsData).length,
-        yearly: Object.keys(yearlyData).length,
-        fs: Object.keys(fsData).length,
+        accounts: Object.keys(accountBalances).length,
+        yearly: Object.keys(cashByYear).length,
+        fs: Object.keys(fsBalances).length,
       },
     };
 
