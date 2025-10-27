@@ -16,7 +16,10 @@
     "postinstall": "node generate.js",
     "db:migrate:test": "NODE_ENV=test sequelize db:migrate",
     "db:create:test": "NODE_ENV=test sequelize db:create",
-    "db:reset": "sequelize db:migrate:undo:all"
+    "db:reset": "sequelize db:migrate:undo:all",
+    "db:seed": "sequelize db:seed:all",
+    "db:seed:test": "NODE_ENV=test sequelize db:seed:all",
+    "db:seed:undo": "sequelize db:seed:undo:all"
   },
   "dependencies": {
     "@nestjs/common": "11.0.12",

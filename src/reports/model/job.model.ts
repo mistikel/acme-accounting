@@ -1,12 +1,12 @@
 import {
-    AutoIncrement,
-    Column,
-    CreatedAt,
-    DataType,
-    Model,
-    PrimaryKey,
-    Table,
-    UpdatedAt,
+  AutoIncrement,
+  Column,
+  CreatedAt,
+  DataType,
+  Model,
+  PrimaryKey,
+  Table,
+  UpdatedAt,
 } from 'sequelize-typescript';
 
 export enum JobStatus {
@@ -32,64 +32,64 @@ export class Job extends Model<Job> {
     allowNull: false,
     unique: true,
   })
-  jobId!: string;
+  declare jobId: string;
 
   @Column({
     type: DataType.ENUM(...Object.values(JobType)),
     allowNull: false,
   })
-  type!: JobType;
+  declare type: JobType;
 
   @Column({
     type: DataType.ENUM(...Object.values(JobStatus)),
     allowNull: false,
     defaultValue: JobStatus.incoming,
   })
-  status!: JobStatus;
+  declare status: JobStatus;
 
   @Column({
     type: DataType.JSON,
     allowNull: true,
   })
-  payload?: Record<string, any>;
+  declare payload?: Record<string, any>;
 
   @Column({
     type: DataType.JSON,
     allowNull: true,
   })
-  result?: Record<string, any>;
+  declare result?: Record<string, any>;
 
   @Column({
     type: DataType.TEXT,
     allowNull: true,
   })
-  error?: string;
+  declare error?: string;
 
   @Column({
     type: DataType.INTEGER,
     allowNull: false,
     defaultValue: 0,
   })
-  attempts!: number;
+  declare attempts: number;
 
   @Column({
     type: DataType.INTEGER,
     allowNull: false,
     defaultValue: 3,
   })
-  maxAttempts!: number;
+  declare maxAttempts: number;
 
   @Column({
     type: DataType.DATE,
     allowNull: true,
   })
-  startedAt?: Date;
+  declare startedAt?: Date;
 
   @Column({
     type: DataType.DATE,
     allowNull: true,
   })
-  completedAt?: Date;
+  declare completedAt?: Date;
 
   @CreatedAt
   declare createdAt: Date;

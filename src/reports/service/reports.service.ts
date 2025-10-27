@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { performance } from 'perf_hooks';
 import { v4 as uuidv4 } from 'uuid';
-import { Job, JobStatus } from '../model/job.model';
+import { Job, JobStatus, JobType } from '../model/job.model';
 
 @Injectable()
 export class ReportsService {
@@ -22,10 +22,11 @@ export class ReportsService {
   async createJob(): Promise<string> {
     const jobId = uuidv4();
     await this.jobRepository.create({
-      jobId,
+      jobId: jobId,
       status: JobStatus.incoming,
       attempts: 0,
       maxAttampts: 3,
+      type: JobType.reportGeneration,
     } as any);
 
     return jobId;

@@ -15,7 +15,7 @@ export class TaskService {
     private readonly csvReader: CsvService,
   ) {}
 
-  @Cron('*/30 * * * * *') // Every 30 seconds
+  @Cron('*/10 * * * * *') // Every 10 seconds
   async processJobs(): Promise<void> {
     this.logger.debug('Processing scheduled jobs...');
     const jobs = await this.jobRepository.findAll({
@@ -46,15 +46,15 @@ export class TaskService {
     try {
       // Update job status to processing
       await this.attemptedJob(job);
-      let result: Record<string, any>;
 
       // Handle different job types
       switch (job.type) {
         case JobType.reportGeneration:
-          result = await this.processReportGeneration(job);
+          await this.processReportGeneration(job);
           break;
-        default:
-          throw new Error(`Unknown job type: ${job.type}`);
+        default: {
+          throw new Error(`Unknown job type: ${String(job.type)}`);
+        }
       }
 
       // Mark job as completed
@@ -148,7 +148,7 @@ export class TaskService {
     }
 
     // Generate report files
-    const reportsDir = path.resolve(process.cwd(), 'reports');
+    const reportsDir = path.resolve(process.cwd(), 'out');
     if (!fs.existsSync(reportsDir)) {
       fs.mkdirSync(reportsDir, { recursive: true });
     }

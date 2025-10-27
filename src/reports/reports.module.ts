@@ -1,9 +1,9 @@
 import { CsvModule } from '@app/csv';
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { TicketsRepository } from 'src/tickets/repository/tickets.repository';
 import { Job } from './model/job.model';
 import { ReportsController } from './reports.controller';
+import { JobRepository } from './repository/tickets.repository';
 import { ReportsService } from './service/reports.service';
 import { TaskService } from './service/task.service';
 
@@ -14,7 +14,7 @@ import { TaskService } from './service/task.service';
     ReportsService,
     {
       provide: 'JobRepository',
-      useClass: TicketsRepository,
+      useClass: JobRepository,
     },
   ],
   controllers: [ReportsController],
