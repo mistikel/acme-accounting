@@ -1,14 +1,14 @@
 import {
-  Table,
-  Column,
-  Model,
-  BelongsTo,
-  ForeignKey,
-  PrimaryKey,
   AutoIncrement,
+  BelongsTo,
+  Column,
+  ForeignKey,
+  Model,
+  PrimaryKey,
+  Table,
 } from 'sequelize-typescript';
-import { Company } from './Company';
-import { User } from './User';
+import { Company } from './company.model';
+import { User } from './user.model';
 
 export enum TicketStatus {
   open = 'open',
@@ -18,6 +18,7 @@ export enum TicketStatus {
 export enum TicketType {
   managementReport = 'managementReport',
   registrationAddressChange = 'registrationAddressChange',
+  strikeOff = 'strikeOff',
 }
 
 export enum TicketCategory {

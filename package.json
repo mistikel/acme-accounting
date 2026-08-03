@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "nest build",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"libs/**/*.ts\"",
     "start": "nest start --watch",
     "start:nowatch": "nest start",
     "start:debug": "nest start --debug --watch",
@@ -16,17 +16,23 @@
     "postinstall": "node generate.js",
     "db:migrate:test": "NODE_ENV=test sequelize db:migrate",
     "db:create:test": "NODE_ENV=test sequelize db:create",
-    "db:reset": "sequelize db:migrate:undo:all"
+    "db:reset": "sequelize db:migrate:undo:all",
+    "db:seed": "sequelize db:seed:all",
+    "db:seed:test": "NODE_ENV=test sequelize db:seed:all",
+    "db:seed:undo": "sequelize db:seed:undo:all"
   },
   "dependencies": {
     "@nestjs/common": "11.0.12",
     "@nestjs/core": "11.0.13",
     "@nestjs/platform-express": "11.0.13",
+    "@nestjs/schedule": "^6.0.1",
     "@nestjs/sequelize": "11.0.0",
+    "@types/uuid": "^10.0.0",
     "pg": "8.14.1",
     "reflect-metadata": "0.2.2",
     "sequelize": "6.37.7",
-    "sequelize-typescript": "2.1.6"
+    "sequelize-typescript": "2.1.6",
+    "uuid": "^9.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "3.3.1",
@@ -63,7 +69,7 @@
       "json",
       "ts"
     ],
-    "rootDir": "src",
+    "rootDir": ".",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       ".+\\.(t|j)s$": "ts-jest"
@@ -71,10 +77,21 @@
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],
-    "coverageDirectory": "../coverage",
+    "coverageDirectory": "./coverage",
     "testEnvironment": "node",
     "setupFilesAfterEnv": [
-      "./tests/setupJest.ts"
+      "./src/tests/setupJest.ts"
+    ],
+    "roots": [
+      "<rootDir>/src/",
+      "<rootDir>/libs/"
+    ],
+    "moduleNameMapper": {
+      "^@app/csv(|/.*)$": "<rootDir>/libs/csv/src/$1",
+      "^@app/repository(|/.*)$": "<rootDir>/libs/repository/src/$1"
+    },
+    "transformIgnorePatterns": [
+      "node_modules/(?!(uuid)/)"
     ]
   }
 }

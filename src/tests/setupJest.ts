@@ -1,14 +1,14 @@
 import { Test } from '@nestjs/testing';
 import { DestroyOptions } from 'sequelize';
 import { Model, ModelCtor } from 'sequelize-typescript';
-import { Company } from '../../db/models/Company';
-import { Ticket } from '../../db/models/Ticket';
-import { User } from '../../db/models/User';
 import { DbModule } from '../db.module';
+import { Company } from '../tickets/model/company.model';
+import { Ticket } from '../tickets/model/ticket.model';
+import { User } from '../tickets/model/user.model';
 
-beforeEach(async () => {
+beforeEach(() => {
   jest.restoreAllMocks();
-  await cleanTables();
+  // await cleanTables();
 });
 
 export async function cleanTables() {

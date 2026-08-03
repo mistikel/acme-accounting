@@ -1,12 +1,12 @@
 import {
-  Table,
-  Column,
-  Model,
-  HasMany,
-  PrimaryKey,
   AutoIncrement,
+  Column,
+  HasMany,
+  Model,
+  PrimaryKey,
+  Table,
 } from 'sequelize-typescript';
-import { User } from './User';
+import { User } from './user.model';
 
 interface CompanyCreateProperties {
   name: string;

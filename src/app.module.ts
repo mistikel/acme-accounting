@@ -1,13 +1,18 @@
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 import { DbModule } from './db.module';
-import { TicketsController } from './tickets/tickets.controller';
-import { ReportsController } from './reports/reports.controller';
 import { HealthcheckController } from './healthcheck/healthcheck.controller';
-import { ReportsService } from './reports/reports.service';
+import { ReportsModule } from './reports/reports.module';
+import { TicketsModule } from './tickets/tickets.module';
 
 @Module({
-  imports: [DbModule],
-  controllers: [TicketsController, ReportsController, HealthcheckController],
-  providers: [ReportsService],
+  imports: [
+    ScheduleModule.forRoot(),
+    DbModule,
+    TicketsModule,
+    ReportsModule,
+    ReportsModule,
+  ],
+  controllers: [HealthcheckController],
 })
 export class AppModule {}

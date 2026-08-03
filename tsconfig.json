@@ -18,6 +18,20 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "resolveJsonModule": true,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "paths": {
+      "@app/csv": [
+        "libs/csv/src"
+      ],
+      "@app/csv/*": [
+        "libs/csv/src/*"
+      ],
+      "@app/repository": [
+        "libs/repository/src"
+      ],
+      "@app/repository/*": [
+        "libs/repository/src/*"
+      ]
+    }
   }
 }
